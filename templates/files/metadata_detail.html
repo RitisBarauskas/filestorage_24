@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ item.name }}</title>
+</head>
+<body>
+    <h1>{{ item.name }}</h1>
+        <div>
+            <p>{{ item.description }}</p>
+            <p>Категория: <a href="{% url 'files:item_by_category' item.category_id %}">{{ item.category.name }}</a></p>
+            <p>
+                {% for tag in item.tags.all %}
+                    <a href="{% url 'files:item_by_tag' tag.id %}"><font color="{{ tag.color }}">{{ tag.name }}</font></a>{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+        </div>
+</body>
+</html>

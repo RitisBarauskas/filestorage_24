@@ -1,36 +1,80 @@
-from django.http import HttpResponse, Http404
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404
+from django.views.generic import ListView, DetailView
 
-from files.database import DB
-from files.constants import ITEMS_PER_PAGE
-
-
-def index(request):
-    """
-    Render the index page.
-    """
-    metadata = DB['metadata']
-
-    public_data = [
-        item for item in metadata if item['is_public']
-    ]
-
-    return render(request, 'files/index.html', {'items': public_data})
+from files.models import Metadata, Category, Tag
 
 
-def item_by_category(request, category_id):
-    """
-    Render items by category.
-    """
-    categories = DB['categories']
-    category = next((cat for cat in categories if cat['id'] == category_id), None)
+class IndexView(ListView):
+    model = Metadata
+    template_name = 'files/index.html'
+    context_object_name = 'items'
 
-    if not category:
-        raise Http404(f"Category with ID {category_id} does not exist.")
+    def get_queryset(self):
+        return Metadata.objects.filter(
+            is_public=True,
+        ).select_related(
+            'category',
+            'user',
+        ).prefetch_related(
+            'tags',
+        )
 
-    metadata = DB['metadata']
-    items = [
-        item for item in metadata if item['category_id'] == category_id and item['is_public']
-    ]
 
-    return render(request, 'files/category.html', {'category': category, 'items': items})
+class MetadataDetailView(DetailView):
+    model = Metadata
+    template_name = 'files/metadata_detail.html'
+    context_object_name = 'item'
+    queryset = Metadata.objects.filter(is_public=True)
+
+
+class MetadataByCategoryView(ListView):
+    model = Metadata
+    template_name = 'files/category.html'
+    context_object_name = 'items'
+    _category = None
+
+    def _load_category(self):
+        if self._category is None:
+            self._category = get_object_or_404(Category, pk=self.kwargs.get('category_id'))
+
+    def get_queryset(self):
+        self._load_category()
+
+        return self._category.metadata.filter(is_public=True).select_related(
+            'user',
+        ).prefetch_related(
+            'tags',
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self._load_category()
+        context['category'] = self._category
+        return context
+
+
+class MetadataByTagView(ListView):
+    model = Metadata
+    template_name = 'files/tag.html'
+    context_object_name = 'items'
+    _tag = None
+
+    def _load_tag(self):
+        if self._tag is None:
+            self._tag = get_object_or_404(Tag, pk=self.kwargs.get('tag_id'))
+
+    def get_queryset(self):
+        self._load_tag()
+
+        return self._tag.metadata.filter(is_public=True).select_related(
+            'user',
+            'category',
+        ).prefetch_related(
+            'tags',
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self._load_tag()
+        context['tag'] = self._tag
+        return context
