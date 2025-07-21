@@ -1,20 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>"КОНТРАКТЫ" - {{ category.name }}</title>
-</head>
-<body>
+{% extends 'files/extends/base.html' %}
 
-    <h1>"КОНТРАКТЫ" - {{ category.name }}</h1>
+{% block title %}
+{{ category.name }}
+{% endblock %}
 
-    {% for item in items %}
-        <div>
-            <h2>{{ item.name }}</h2>
-            <p>{{ item.description }}</p>
-            <p><a href="{% url 'files:detail_metadata' item.id %}">Подробнее</a></p>
-        </div>
-    {% endfor %}
-
-</body>
-</html>
+{% block content %}
+    <div class="container">
+        <h1>{{ category.name }}</h1>
+        {% for item in items %}
+            {% include 'files/includes/metadata.html' %}
+            <a href="{% url 'files:detail_metadata' item.id %}">Подробнее</a>
+        {% endfor %}
+    </div>
+{% endblock %}

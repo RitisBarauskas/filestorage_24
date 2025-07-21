@@ -1,0 +1,10 @@
+<article>
+    <h3>{{ item.name }}</h3>
+    <p>{{ item.description }}</p>
+    <p>Владелец: <a href="{% url 'files:metadata_by_user' item.user.username %}">{{ item.user.username }}</a></p>
+    <p>Категория: <a href="{% url 'files:item_by_category' item.category_id %}">{{ item.category.name }}</a></p>
+    <p>Теги:
+        {% for tag in item.tags.all %}
+            <a href="{% url 'files:item_by_tag' tag.id %}"><font color="{{ tag.color }}">{{ tag.name }}</font></a>{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+</article>

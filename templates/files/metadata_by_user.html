@@ -1,0 +1,15 @@
+{% extends 'files/extends/base.html' %}
+
+{% block title %}
+{{ meta_user.first_name }} {{ meta_user.last_name }}
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>{{ meta_user.username }}</h1>
+        {% for item in items %}
+            {% include 'files/includes/metadata.html' %}
+            <a href="{% url 'files:detail_metadata' item.id %}">Подробнее</a>
+        {% endfor %}
+    </div>
+{% endblock %}
