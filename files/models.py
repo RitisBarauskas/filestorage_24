@@ -30,6 +30,9 @@ class Tag(NameSlugAbstractModel):
         verbose_name = 'Тег'
         verbose_name_plural = 'Теги'
 
+    def __str__(self):
+        return f"{self.name} ({self.color})"
+
 
 class Metadata(Model):
     name = CharField(verbose_name='Название', max_length=100)
