@@ -38,5 +38,9 @@ class MetadataViewSet(ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+    def create(self, request, *args, **kwargs):
+        print('Hello, world!')
+        return super().create(request, *args, **kwargs)
+
     def update(self, request, *args, **kwargs):
         return super().update(request, *args, **kwargs)
